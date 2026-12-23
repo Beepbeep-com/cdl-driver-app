@@ -1,0 +1,13 @@
+{
+  "name": "cdl-driver-application",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CDL-A Driver Application Form with email notifications and Google Sheets logging, ready for Railway.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

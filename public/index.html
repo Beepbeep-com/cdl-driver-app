@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CDL-A Driver Application</title>
+  <meta name="description" content="Apply online in 60 seconds for our CDL-A driving position. Our recruiting manager will contact you directly.">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-top: #071324;
+      --bg-mid: #0f2540;
+      --bg-bot: #163252;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --border-focus: #ea580c;
+      --accent: #ea580c;
+      --accent-soft: #fff7ed;
+      --green: #16a34a;
+      --green-hover: #15803d;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --radius: 10px;
+    }
+
+    body.non-holiday {
+      --bg-top: #0f172a;
+      --bg-mid: #1e293b;
+      --bg-bot: #334155;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+      padding: 28px 16px 48px;
+      position: relative;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Snow Canvas */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    body.non-holiday #snowCanvas,
+    body.snow-off #snowCanvas {
+      display: none;
+    }
+
+    /* Minimalist Fairy Lights */
+    .fairy-lights {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 22px;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 3;
+      overflow: hidden;
+      border-top: 2px solid rgba(15, 23, 42, 0.75);
+    }
+
+    body.non-holiday .fairy-lights {
+      display: none;
+    }
+
+    .bulb {
+      width: 8px;
+      height: 11px;
+      border-radius: 50% 50% 45% 45%;
+      margin-top: 2px;
+      position: relative;
+      animation: twinkle 2.8s infinite ease-in-out;
+    }
+
+    .bulb::before {
+      content: "";
+      position: absolute;
+      top: -3px;
+      left: 2px;
+      width: 4px;
+      height: 4px;
+      background: #1e293b;
+      border-radius: 1px;
+    }
+
+    .bulb.amber { background: #fde68a; box-shadow: 0 0 10px 3px rgba(251, 191, 36, 0.65); }
+    .bulb.red { background: #fca5a5; box-shadow: 0 0 10px 3px rgba(239, 68, 68, 0.65); animation-delay: 0.7s; }
+    .bulb.green { background: #86efac; box-shadow: 0 0 10px 3px rgba(34, 197, 94, 0.6); animation-delay: 1.4s; }
+    .bulb.ice { background: #bae6fd; box-shadow: 0 0 10px 3px rgba(56, 189, 248, 0.6); animation-delay: 2.1s; }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.92); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bulb { animation: none; }
+      #snowCanvas { display: none !important; }
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 720px;
+      margin: 12px auto 0;
+    }
+
+    /* Top utility bar */
+    .top-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn, .lang-select {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .pill-btn:hover, .lang-select:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.42);
+    }
+
+    body.non-holiday #snowToggle {
+      display: none;
+    }
+
+    .lang-select {
+      padding-right: 30px;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23f8fafc' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 11px center;
+    }
+
+    .lang-select option {
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    /* Card */
+    .card {
+      background: var(--card-bg);
+      border-radius: 18px;
+      box-shadow: 0 25px 60px -15px rgba(2, 6, 23, 0.55);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .card-accent {
+      height: 6px;
+      background: linear-gradient(90deg, #dc2626 0%, #16a34a 50%, #f59e0b 100%);
+    }
+
+    body.non-holiday .card-accent {
+      background: linear-gradient(90deg, #ea580c 0%, #f59e0b 100%);
+    }
+
+    .card-header {
+      padding: 28px 36px 20px;
+      text-align: center;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .logo-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .truck-logo {
+      width: 112px;
+      height: auto;
+      display: block;
+    }
+
+    body.non-holiday .santa-hat {
+      display: none;
+    }
+
+    .company-badge {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #334155;
+      background: #f1f5f9;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .card-title {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+      margin-top: 6px;
+    }
+
+    .card-subtitle {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+
+    .card-body {
+      padding: 28px 36px 34px;
+    }
+
+    /* Section labels */
+    .section {
+      margin-bottom: 26px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #334155;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .section-heading svg {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* Field Grid */
+    .field-group {
+      margin-bottom: 18px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 7px;
+    }
+
+    .req {
+      color: var(--danger);
+      margin-left: 2px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .grid-city-state {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 12px;
+    }
+
+    .sub-caption {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    select,
+    textarea {
+      width: 100%;
+      height: 44px;
+      padding: 0 13px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: #ffffff;
+      font-size: 15px;
+      color: var(--text-main);
+      font-family: inherit;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    textarea {
+      height: auto;
+      min-height: 86px;
+      padding: 11px 13px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
+    }
+
+    .input-error {
+      border-color: var(--danger) !important;
+      background-color: #fffafa !important;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .error-msg.visible {
+      display: block;
+    }
+
+    /* Date picker wrapper */
+    .date-wrap {
+      position: relative;
+      max-width: 280px;
+    }
+
+    .date-wrap input[type="text"] {
+      padding-right: 44px;
+    }
+
+    .date-picker-btn {
+      position: absolute;
+      top: 50%;
+      right: 6px;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      color: #64748b;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .date-picker-btn:hover {
+      background: #f1f5f9;
+      color: var(--text-main);
+    }
+
+    .native-date-hidden {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+      width: 1px;
+      height: 1px;
+      right: 12px;
+      bottom: 4px;
+    }
+
+    /* Radio Cards for Driving Experience */
+    .radio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .radio-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      background: #ffffff;
+      transition: all 0.16s ease;
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+      user-select: none;
+    }
+
+    .radio-card:hover {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+
+    .radio-card input[type="radio"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .radio-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #9a3412;
+      box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.12);
+    }
+
+    /* Error Alert Banner */
+    .form-alert {
+      background: var(--danger-bg);
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      border-radius: var(--radius);
+      padding: 12px 15px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    /* Honeypot */
+    .hp-field {
+      position: absolute !important;
+      left: -9999px !important;
+      width: 1px !important;
+      height: 1px !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    /* Submit button */
+    .submit-wrap {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 24px;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .submit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-width: 220px;
+      height: 50px;
+      padding: 0 32px;
+      border: none;
+      border-radius: 11px;
+      background: var(--green);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px -6px rgba(22, 163, 74, 0.55);
+      transition: background 0.16s ease, transform 0.12s ease, opacity 0.16s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: var(--green-hover);
+      transform: translateY(-1px);
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.78;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Privacy note */
+    .privacy-note {
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Success view */
+    .success-view {
+      padding: 52px 32px;
+      text-align: center;
+    }
+
+    .success-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #dcfce7;
+      color: var(--green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .success-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .success-text {
+      font-size: 15.5px;
+      color: var(--text-muted);
+      max-width: 440px;
+      margin: 0 auto 28px;
+      line-height: 1.55;
+    }
+
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 22px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .secondary-btn:hover {
+      background: #f8fafc;
+    }
+
+    /* Mobile responsive */
+    @media (max-width: 640px) {
+      body {
+        padding: 18px 10px 36px;
+      }
+      .card-header {
+        padding: 24px 20px 18px;
+      }
+      .card-body {
+        padding: 22px 20px 26px;
+      }
+      .card-title {
+        font-size: 25px;
+      }
+      .grid-3, .grid-2, .grid-city-state, .radio-grid {
+        grid-template-columns: 1fr;
+      }
+      .date-wrap {
+        max-width: 100%;
+      }
+      .submit-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <div class="fairy-lights" aria-hidden="true">
+    <span class="bulb amber"></span>
+    <span class="bulb red"></span>
+    <span class="bulb green"></span>
+    <span class="bulb ice"></span>
+    <span class="bulb amber"></span>
+    <span class="bulb red"></span>
+    <span class="bulb green"></span>
+    <span class="bulb ice"></span>
+    <span class="bulb amber"></span>
+    <span class="bulb red"></span>
+    <span class="bulb green"></span>
+    <span class="bulb ice"></span>
+    <span class="bulb amber"></span>
+    <span class="bulb red"></span>
+    <span class="bulb green"></span>
+    <span class="bulb ice"></span>
+  </div>
+
+  <div class="page-wrap">
+    <div class="top-bar">
+      <button type="button" id="snowToggle" class="pill-btn" aria-pressed="true">Snow: On</button>
+      <select id="langSelect" class="lang-select" aria-label="Language">
+        <option value="en">English (United States)</option>
+        <option value="es">Espa&#241;ol</option>
+      </select>
+    </div>
+
+    <main class="card">
+      <div class="card-accent"></div>
+
+      <div id="formContainer">
+        <header class="card-header">
+          <div class="logo-wrap">
+            <!-- Modern front-view semi-truck SVG with removable Santa hat -->
+            <svg class="truck-logo" viewBox="0 0 140 118" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Semi-truck logo">
+              <!-- Shadow -->
+              <ellipse cx="70" cy="108" rx="46" ry="5" fill="#0f172a" fill-opacity="0.1"/>
+              <!-- Exhaust stacks -->
+              <rect x="24" y="18" width="5" height="58" rx="2.5" fill="#334155"/>
+              <rect x="25.2" y="20" width="1.6" height="52" rx="0.8" fill="#94a3b8"/>
+              <path d="M24 20 Q24 14 19 14" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+              <rect x="111" y="18" width="5" height="58" rx="2.5" fill="#334155"/>
+              <rect x="112.2" y="20" width="1.6" height="52" rx="0.8" fill="#94a3b8"/>
+              <path d="M116 20 Q116 14 121 14" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+              <!-- Mirrors -->
+              <path d="M31 44 H17 V66 H31" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+              <rect x="13" y="45" width="7" height="20" rx="2.5" fill="#0f172a"/>
+              <path d="M109 44 H123 V66 H109" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+              <rect x="120" y="45" width="7" height="20" rx="2.5" fill="#0f172a"/>
+              <!-- Tires -->
+              <rect x="24" y="88" width="18" height="19" rx="4.5" fill="#0f172a"/>
+              <rect x="98" y="88" width="18" height="19" rx="4.5" fill="#0f172a"/>
+              <!-- Sleeper roof -->
+              <path d="M36 31 C36 23 43 19 52 19 H88 C97 19 104 23 104 31 V44 H36 V31 Z" fill="#0f172a"/>
+              <!-- Roof clearance lights -->
+              <circle cx="52" cy="24" r="2" fill="#f59e0b"/>
+              <circle cx="61" cy="24" r="2" fill="#f59e0b"/>
+              <circle cx="70" cy="24" r="2" fill="#f59e0b"/>
+              <circle cx="79" cy="24" r="2" fill="#f59e0b"/>
+              <circle cx="88" cy="24" r="2" fill="#f59e0b"/>
+              <!-- Main cab -->
+              <rect x="31" y="37" width="78" height="44" rx="8" fill="#1e293b"/>
+              <!-- Windshield -->
+              <rect x="38" y="42" width="64" height="17" rx="4" fill="#0f172a"/>
+              <rect x="39" y="43" width="62" height="15" rx="3" fill="#0284c7" fill-opacity="0.32"/>
+              <path d="M44 56 L55 44 H61 L50 56 H44 Z" fill="#ffffff" fill-opacity="0.22"/>
+              <path d="M60 56 L68 44 H71 L63 56 H60 Z" fill="#ffffff" fill-opacity="0.14"/>
+              <!-- Divider -->
+              <rect x="69" y="42" width="2" height="17" fill="#0f172a"/>
+              <!-- Sun visor -->
+              <path d="M36 37 H104 V42 C96 40 44 40 36 42 V37 Z" fill="#0f172a"/>
+              <!-- Hood / Fenders -->
+              <path d="M22 76 C22 69 27 64 34 64 H106 C113 64 118 69 118 76 V87 H22 V76 Z" fill="#334155"/>
+              <!-- Chrome Grille -->
+              <rect x="49" y="64" width="42" height="24" rx="4" fill="#cbd5e1" stroke="#0f172a" stroke-width="2"/>
+              <line x1="56" y1="67" x2="56" y2="85" stroke="#334155" stroke-width="2"/>
+              <line x1="63" y1="67" x2="63" y2="85" stroke="#334155" stroke-width="2"/>
+              <line x1="70" y1="67" x2="70" y2="85" stroke="#334155" stroke-width="2"/>
+              <line x1="77" y1="67" x2="77" y2="85" stroke="#334155" stroke-width="2"/>
+              <line x1="84" y1="67" x2="84" y2="85" stroke="#334155" stroke-width="2"/>
+              <!-- Headlights (modern LED bar + amber marker) -->
+              <rect x="27" y="75" width="16" height="7" rx="3" fill="#fef08a" stroke="#0f172a" stroke-width="1.5"/>
+              <rect x="97" y="75" width="16" height="7" rx="3" fill="#fef08a" stroke="#0f172a" stroke-width="1.5"/>
+              <!-- Chrome bumper -->
+              <rect x="20" y="87" width="100" height="10" rx="3.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="2"/>
+              <rect x="59" y="90" width="22" height="4" rx="1.5" fill="#475569"/>
+              <circle cx="32" cy="92" r="2.2" fill="#f8fafc"/>
+              <circle cx="108" cy="92" r="2.2" fill="#f8fafc"/>
+              <!-- Subtle Holiday Santa Hat -->
+              <g class="santa-hat">
+                <path d="M74 20 C76 5 94 1 108 11 C111 13 113 18 114 23 L103 22 C96 17 85 16 74 20 Z" fill="#dc2626"/>
+                <path d="M70 21 C81 16 97 16 108 22 C108 25 104 27 99 26 C88 23 79 23 71 25 C68 25 68 22 70 21 Z" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+                <circle cx="115" cy="24" r="5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+              </g>
+            </svg>
+            <div id="companyBadge" class="company-badge hidden"></div>
+          </div>
+          <h1 class="card-title" data-i18n="title">Personal Information</h1>
+          <p class="card-subtitle" data-i18n="subtitle">Please enter your personal information, and our recruiting manager will contact you.</p>
+        </header>
+
+        <div class="card-body">
+          <div id="formAlert" class="form-alert hidden" role="alert"></div>
+
+          <form id="driverForm" novalidate>
+            <!-- Honeypot (invisible to real users) -->
+            <div class="hp-field" aria-hidden="true">
+              <label for="_honey">Leave this field empty</label>
+              <input type="text" id="_honey" name="_honey" tabindex="-1" autocomplete="off">
+            </div>
+
+            <!-- Section 1: Contact -->
+            <section class="section">
+              <h2 class="section-heading">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span data-i18n="secContact">Driver Details</span>
+              </h2>
+
+              <div class="field-group">
+                <label class="field-label"><span data-i18n="fullName">Full Name</span><span class="req">*</span></label>
+                <div class="grid-3">
+                  <div>
+                    <input type="text" id="firstName" autocomplete="given-name" required>
+                    <span class="sub-caption" data-i18n="firstName">First Name</span>
+                    <div class="error-msg" data-err-for="firstName"></div>
+                  </div>
+                  <div>
+                    <input type="text" id="middleName" autocomplete="additional-name">
+                    <span class="sub-caption" data-i18n="middleName">Middle Name</span>
+                  </div>
+                  <div>
+                    <input type="text" id="lastName" autocomplete="family-name" required>
+                    <span class="sub-caption" data-i18n="lastName">Last Name</span>
+                    <div class="error-msg" data-err-for="lastName"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <div class="grid-2">
+                  <div>
+                    <label class="field-label" for="email"><span data-i18n="email">Email Address</span><span class="req">*</span></label>
+                    <input type="email" id="email" placeholder="ex: myname@example.com" autocomplete="email" required>
+                    <span class="sub-caption">example@example.com</span>
+                    <div class="error-msg" data-err-for="email"></div>
+                  </div>
+                  <div>
+                    <label class="field-label" for="phone"><span data-i18n="phone">Phone Number</span><span class="req">*</span></label>
+                    <input type="tel" id="phone" placeholder="(000) 000-0000" inputmode="tel" autocomplete="tel-national" maxlength="14" required>
+                    <span class="sub-caption" data-i18n="phoneHint">Please enter a valid phone number.</span>
+                    <div class="error-msg" data-err-for="phone"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="dateOfBirth"><span data-i18n="dob">Date of Birth</span><span class="req">*</span></label>
+                <div class="date-wrap">
+                  <input type="text" id="dateOfBirth" placeholder="MM-DD-YYYY" inputmode="numeric" maxlength="10" required>
+                  <button type="button" id="openDatePicker" class="date-picker-btn" aria-label="Pick date">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  </button>
+                  <input type="date" id="dobNative" class="native-date-hidden" tabindex="-1" aria-hidden="true">
+                </div>
+                <span class="sub-caption" data-i18n="dobHint">Date</span>
+                <div class="error-msg" data-err-for="dateOfBirth"></div>
+              </div>
+            </section>
+
+            <!-- Section 2: Address -->
+            <section class="section">
+              <h2 class="section-heading">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span data-i18n="currentAddress">Current Address</span>
+              </h2>
+
+              <div class="field-group">
+                <input type="text" id="streetAddress" autocomplete="address-line1" required>
+                <span class="sub-caption" data-i18n="street1">Street Address</span>
+                <div class="error-msg" data-err-for="streetAddress"></div>
+              </div>
+
+              <div class="field-group">
+                <input type="text" id="streetAddressLine2" autocomplete="address-line2">
+                <span class="sub-caption" data-i18n="street2">Street Address Line 2</span>
+              </div>
+
+              <div class="field-group">
+                <div class="grid-city-state">
+                  <div>
+                    <input type="text" id="city" autocomplete="address-level2" required>
+                    <span class="sub-caption" data-i18n="city">City</span>
+                    <div class="error-msg" data-err-for="city"></div>
+                  </div>
+                  <div>
+                    <select id="state" autocomplete="address-level1" required>
+                      <option value="" data-i18n="pleaseSelect">Please Select</option>
+                    </select>
+                    <span class="sub-caption" data-i18n="state">State</span>
+                    <div class="error-msg" data-err-for="state"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <input type="text" id="zipCode" inputmode="numeric" autocomplete="postal-code" maxlength="10" required>
+                <span class="sub-caption" data-i18n="zipCode">Zip Code</span>
+                <div class="error-msg" data-err-for="zipCode"></div>
+              </div>
+            </section>
+
+            <!-- Section 3: Qualifications -->
+            <section class="section">
+              <h2 class="section-heading">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span data-i18n="secQuals">CDL Qualifications</span>
+              </h2>
+
+              <div class="field-group">
+                <label class="field-label" for="workAuthorized"><span data-i18n="workAuth">Are you legally authorized to work in the United States?</span><span class="req">*</span></label>
+                <select id="workAuthorized" required>
+                  <option value="" data-i18n="pleaseSelect">Please Select</option>
+                  <option value="Yes" data-i18n="yes">Yes</option>
+                  <option value="No" data-i18n="no">No</option>
+                </select>
+                <div class="error-msg" data-err-for="workAuthorized"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="classACdl"><span data-i18n="cdl">Valid Class A CDL</span><span class="req">*</span></label>
+                <select id="classACdl" required>
+                  <option value="" data-i18n="pleaseSelect">Please Select</option>
+                  <option value="Yes" data-i18n="yes">Yes</option>
+                  <option value="No" data-i18n="no">No</option>
+                </select>
+                <div class="error-msg" data-err-for="classACdl"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="accidents"><span data-i18n="accidents">Were you involved in any accidents?</span><span class="req">*</span></label>
+                <select id="accidents" required>
+                  <option value="" data-i18n="pleaseSelect">Please Select</option>
+                  <option value="Yes" data-i18n="yes">Yes</option>
+                  <option value="No" data-i18n="no">No</option>
+                </select>
+                <div class="error-msg" data-err-for="accidents"></div>
+              </div>
+
+              <div id="accidentDetailsWrap" class="field-group hidden">
+                <label class="field-label" for="accidentDetails" data-i18n="accidentDetailsLabel">Accident Details (Optional)</label>
+                <textarea id="accidentDetails" data-i18n-placeholder="accidentDetailsPlaceholder" placeholder="Brief date and description..."></textarea>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="currentlyEmployed"><span data-i18n="employed">Currently Employed?</span><span class="req">*</span></label>
+                <select id="currentlyEmployed" required>
+                  <option value="" data-i18n="pleaseSelect">Please Select</option>
+                  <option value="Yes" data-i18n="yes">Yes</option>
+                  <option value="No" data-i18n="no">No</option>
+                </select>
+                <div class="error-msg" data-err-for="currentlyEmployed"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label"><span data-i18n="experience">Years of Driving Experience</span><span class="req">*</span></label>
+                <div class="radio-grid" id="experienceGroup">
+                  <label class="radio-card">
+                    <input type="radio" name="drivingExperience" value="0 - 2 year">
+                    <span data-i18n="exp1">0 - 2 year</span>
+                  </label>
+                  <label class="radio-card">
+                    <input type="radio" name="drivingExperience" value="3 - 4 year">
+                    <span data-i18n="exp2">3 - 4 year</span>
+                  </label>
+                  <label class="radio-card">
+                    <input type="radio" name="drivingExperience" value="More than 4 yrs">
+                    <span data-i18n="exp3">More than 4 yrs</span>
+                  </label>
+                </div>
+                <div class="error-msg" data-err-for="drivingExperience"></div>
+              </div>
+            </section>
+
+            <div class="submit-wrap">
+              <button type="submit" id="submitBtn" class="submit-btn">
+                <svg id="submitIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span id="submitSpinner" class="spinner hidden" aria-hidden="true"></span>
+                <span id="submitLabel" data-i18n="submit">Submit</span>
+              </button>
+              <p class="privacy-note" data-i18n="privacy">Your information is sent securely to our recruiting manager only.</p>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div id="successView" class="success-view hidden" role="status" aria-live="polite">
+        <div class="success-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h2 class="success-title" data-i18n="successTitle">Application Received!</h2>
+        <p class="success-text" data-i18n="successText">Thank you for applying. Our recruiting manager has received your details and will call you soon.</p>
+        <button type="button" id="resetFormBtn" class="secondary-btn" data-i18n="submitAnother">Submit Another Application</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const US_STATES = [
+        ["AL", "Alabama"], ["AK", "Alaska"], ["AZ", "Arizona"], ["AR", "Arkansas"],
+        ["CA", "California"], ["CO", "Colorado"], ["CT", "Connecticut"], ["DE", "Delaware"],
+        ["DC", "District of Columbia"], ["FL", "Florida"], ["GA", "Georgia"], ["HI", "Hawaii"],
+        ["ID", "Idaho"], ["IL", "Illinois"], ["IN", "Indiana"], ["IA", "Iowa"],
+        ["KS", "Kansas"], ["KY", "Kentucky"], ["LA", "Louisiana"], ["ME", "Maine"],
+        ["MD", "Maryland"], ["MA", "Massachusetts"], ["MI", "Michigan"], ["MN", "Minnesota"],
+        ["MS", "Mississippi"], ["MO", "Missouri"], ["MT", "Montana"], ["NE", "Nebraska"],
+        ["NV", "Nevada"], ["NH", "New Hampshire"], ["NJ", "New Jersey"], ["NM", "New Mexico"],
+        ["NY", "New York"], ["NC", "North Carolina"], ["ND", "North Dakota"], ["OH", "Ohio"],
+        ["OK", "Oklahoma"], ["OR", "Oregon"], ["PA", "Pennsylvania"], ["RI", "Rhode Island"],
+        ["SC", "South Carolina"], ["SD", "South Dakota"], ["TN", "Tennessee"], ["TX", "Texas"],
+        ["UT", "Utah"], ["VT", "Vermont"], ["VA", "Virginia"], ["WA", "Washington"],
+        ["WV", "West Virginia"], ["WI", "Wisconsin"], ["WY", "Wyoming"]
+      ];
+
+      const I18N = {
+        en: {
+          pageTitle: "CDL-A Driver Application",
+          title: "Personal Information",
+          subtitle: "Please enter your personal information, and our recruiting manager will contact you.",
+          secContact: "Driver Details",
+          fullName: "Full Name",
+          firstName: "First Name",
+          middleName: "Middle Name",
+          lastName: "Last Name",
+          email: "Email Address",
+          phone: "Phone Number",
+          phoneHint: "Please enter a valid phone number.",
+          dob: "Date of Birth",
+          dobHint: "Date",
+          currentAddress: "Current Address",
+          street1: "Street Address",
+          street2: "Street Address Line 2",
+          city: "City",
+          state: "State",
+          zipCode: "Zip Code",
+          secQuals: "CDL Qualifications",
+          workAuth: "Are you legally authorized to work in the United States?",
+          cdl: "Valid Class A CDL",
+          accidents: "Were you involved in any accidents?",
+          accidentDetailsLabel: "Accident Details (Optional)",
+          accidentDetailsPlaceholder: "Brief date and description...",
+          employed: "Currently Employed?",
+          experience: "Years of Driving Experience",
+          exp1: "0 - 2 year",
+          exp2: "3 - 4 year",
+          exp3: "More than 4 yrs",
+          pleaseSelect: "Please Select",
+          yes: "Yes",
+          no: "No",
+          submit: "Submit",
+          sending: "Sending...",
+          privacy: "Your information is sent securely to our recruiting manager only.",
+          successTitle: "Application Received!",
+          successText: "Thank you for applying. Our recruiting manager has received your details and will call you soon.",
+          submitAnother: "Submit Another Application",
+          snowOn: "Snow: On",
+          snowOff: "Snow: Off",
+          errRequired: "This field is required.",
+          errEmail: "Please enter a valid email address.",
+          errPhone: "Please enter a valid 10-digit US phone number.",
+          errDob: "Please enter a valid date (MM-DD-YYYY).",
+          errZip: "Please enter a valid US Zip Code.",
+          errSelect: "Please select an option.",
+          errExp: "Please select your driving experience.",
+          errBanner: "Could not send your application. Please try again in a moment.",
+          errTimeout: "The request timed out. Please check your connection and try again."
+        },
+        es: {
+          pageTitle: "Solicitud de Conductor CDL-A",
+          title: "Informaci\u00f3n Personal",
+          subtitle: "Por favor ingrese su informaci\u00f3n personal y nuestro gerente de reclutamiento se pondr\u00e1 en contacto con usted.",
+          secContact: "Datos del Conductor",
+          fullName: "Nombre Completo",
+          firstName: "Nombre",
+          middleName: "Segundo Nombre",
+          lastName: "Apellido",
+          email: "Correo Electr\u00f3nico",
+          phone: "N\u00famero de Tel\u00e9fono",
+          phoneHint: "Por favor ingrese un n\u00famero de tel\u00e9fono v\u00e1lido.",
+          dob: "Fecha de Nacimiento",
+          dobHint: "Fecha",
+          currentAddress: "Direcci\u00f3n Actual",
+          street1: "Direcci\u00f3n (Calle y N\u00famero)",
+          street2: "L\u00ednea 2 de Direcci\u00f3n",
+          city: "Ciudad",
+          state: "Estado",
+          zipCode: "C\u00f3digo Postal",
+          secQuals: "Requisitos CDL",
+          workAuth: "\u00bfEst\u00e1 legalmente autorizado para trabajar en los Estados Unidos?",
+          cdl: "Licencia CDL Clase A v\u00e1lida",
+          accidents: "\u00bfEstuvo involucrado en alg\u00fan accidente?",
+          accidentDetailsLabel: "Detalles del Accidente (Opcional)",
+          accidentDetailsPlaceholder: "Fecha breve y descripci\u00f3n...",
+          employed: "\u00bfEmpleado Actualmente?",
+          experience: "A\u00f1os de Experiencia Conduciendo",
+          exp1: "0 - 2 a\u00f1os",
+          exp2: "3 - 4 a\u00f1os",
+          exp3: "M\u00e1s de 4 a\u00f1os",
+          pleaseSelect: "Por favor seleccione",
+          yes: "S\u00ed",
+          no: "No",
+          submit: "Enviar",
+          sending: "Enviando...",
+          privacy: "Su informaci\u00f3n se env\u00eda de forma segura solo a nuestro gerente de reclutamiento.",
+          successTitle: "\u00a1Solicitud Recibida!",
+          successText: "Gracias por postularse. Nuestro gerente de reclutamiento recibi\u00f3 sus datos y lo llamar\u00e1 pronto.",
+          submitAnother: "Enviar Otra Solicitud",
+          snowOn: "Nieve: S\u00ed",
+          snowOff: "Nieve: No",
+          errRequired: "Este campo es obligatorio.",
+          errEmail: "Por favor ingrese un correo electr\u00f3nico v\u00e1lido.",
+          errPhone: "Ingrese un n\u00famero de EE. UU. de 10 d\u00edgitos.",
+          errDob: "Ingrese una fecha v\u00e1lida (MM-DD-AAAA).",
+          errZip: "Ingrese un c\u00f3digo postal v\u00e1lido.",
+          errSelect: "Por favor seleccione una opci\u00f3n.",
+          errExp: "Por favor seleccione su experiencia.",
+          errBanner: "No se pudo enviar su solicitud. Intente nuevamente en un momento.",
+          errTimeout: "La solicitud tard\u00f3 demasiado. Verifique su conexi\u00f3n e intente de nuevo."
+        }
+      };
+
+      let currentLang = "en";
+      let snowEnabled = true;
+      let snowAnimId = null;
+
+      const form = document.getElementById("driverForm");
+      const formContainer = document.getElementById("formContainer");
+      const successView = document.getElementById("successView");
+      const formAlert = document.getElementById("formAlert");
+      const submitBtn = document.getElementById("submitBtn");
+      const submitIcon = document.getElementById("submitIcon");
+      const submitSpinner = document.getElementById("submitSpinner");
+      const submitLabel = document.getElementById("submitLabel");
+      const langSelect = document.getElementById("langSelect");
+      const snowToggle = document.getElementById("snowToggle");
+      const stateSelect = document.getElementById("state");
+      const phoneInput = document.getElementById("phone");
+      const dobInput = document.getElementById("dateOfBirth");
+      const dobNative = document.getElementById("dobNative");
+      const openDatePicker = document.getElementById("openDatePicker");
+      const accidentsSelect = document.getElementById("accidents");
+      const accidentDetailsWrap = document.getElementById("accidentDetailsWrap");
+      const resetFormBtn = document.getElementById("resetFormBtn");
+      const companyBadge = document.getElementById("companyBadge");
+
+      // Populate US States
+      US_STATES.forEach(function (pair) {
+        const opt = document.createElement("option");
+        opt.value = pair[0];
+        opt.textContent = pair[1] + " (" + pair[0] + ")";
+        stateSelect.appendChild(opt);
+      });
+
+      function t(key) {
+        return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+      }
+
+      function applyLanguage(lang) {
+        currentLang = I18N[lang] ? lang : "en";
+        document.documentElement.lang = currentLang;
+        document.title = t("pageTitle");
+        document.querySelectorAll("[data-i18n]").forEach(function (el) {
+          el.textContent = t(el.getAttribute("data-i18n"));
+        });
+        document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+          el.setAttribute("placeholder", t(el.getAttribute("data-i18n-placeholder")));
+        });
+        snowToggle.textContent = snowEnabled ? t("snowOn") : t("snowOff");
+        if (!submitBtn.disabled) {
+          submitLabel.textContent = t("submit");
+        }
+      }
+
+      langSelect.addEventListener("change", function () {
+        applyLanguage(langSelect.value);
+      });
+
+      // Load public display config from Railway env vars
+      fetch("/api/config", { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (cfg) {
+          if (!cfg) return;
+          if (cfg.companyName) {
+            companyBadge.textContent = cfg.companyName;
+            companyBadge.classList.remove("hidden");
+            document.title = cfg.companyName + " - " + t("pageTitle");
+          }
+          if (cfg.holidayTheme === false) {
+            document.body.classList.add("non-holiday");
+            stopSnow();
+          }
+        })
+        .catch(function () {});
+
+      // Phone mask: (000) 000-0000
+      phoneInput.addEventListener("input", function () {
+        let digits = phoneInput.value.replace(/\D/g, "");
+        if (digits.length === 11 && digits.startsWith("1")) {
+          digits = digits.slice(1);
+        }
+        digits = digits.slice(0, 10);
+        let formatted = digits;
+        if (digits.length > 6) {
+          formatted = "(" + digits.slice(0, 3) + ") " + digits.slice(3, 6) + "-" + digits.slice(6);
+        } else if (digits.length > 3) {
+          formatted = "(" + digits.slice(0, 3) + ") " + digits.slice(3);
+        } else if (digits.length > 0) {
+          formatted = "(" + digits;
+        }
+        phoneInput.value = formatted;
+        clearFieldError("phone");
+      });
+
+      // Date of birth mask: MM-DD-YYYY
+      dobInput.addEventListener("input", function () {
+        const digits = dobInput.value.replace(/\D/g, "").slice(0, 8);
+        let out = digits;
+        if (digits.length > 4) {
+          out = digits.slice(0, 2) + "-" + digits.slice(2, 4) + "-" + digits.slice(4);
+        } else if (digits.length > 2) {
+          out = digits.slice(0, 2) + "-" + digits.slice(2);
+        }
+        dobInput.value = out;
+        clearFieldError("dateOfBirth");
+      });
+
+      openDatePicker.addEventListener("click", function () {
+        if (typeof dobNative.showPicker === "function") {
+          dobNative.showPicker();
+        } else {
+          dobNative.focus();
+          dobNative.click();
+        }
+      });
+
+      dobNative.addEventListener("change", function () {
+        if (!dobNative.value) return;
+        const parts = dobNative.value.split("-");
+        if (parts.length === 3) {
+          dobInput.value = parts[1] + "-" + parts[2] + "-" + parts[0];
+          clearFieldError("dateOfBirth");
+        }
+      });
+
+      // Accidents conditional details
+      accidentsSelect.addEventListener("change", function () {
+        if (accidentsSelect.value === "Yes") {
+          accidentDetailsWrap.classList.remove("hidden");
+        } else {
+          accidentDetailsWrap.classList.add("hidden");
+          document.getElementById("accidentDetails").value = "";
+        }
+        clearFieldError("accidents");
+      });
+
+      // Radio card selection styling
+      document.querySelectorAll('#experienceGroup input[type="radio"]').forEach(function (radio) {
+        radio.addEventListener("change", function () {
+          document.querySelectorAll("#experienceGroup .radio-card").forEach(function (card) {
+            card.classList.remove("selected");
+          });
+          if (radio.checked) {
+            radio.closest(".radio-card").classList.add("selected");
+          }
+          clearFieldError("drivingExperience");
+        });
+      });
+
+      function setFieldError(id, msg) {
+        const errEl = document.querySelector('[data-err-for="' + id + '"]');
+        const inputEl = document.getElementById(id);
+        if (inputEl) inputEl.classList.add("input-error");
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.classList.add("visible");
+        }
+      }
+
+      function clearFieldError(id) {
+        const errEl = document.querySelector('[data-err-for="' + id + '"]');
+        const inputEl = document.getElementById(id);
+        if (inputEl) inputEl.classList.remove("input-error");
+        if (errEl) {
+          errEl.textContent = "";
+          errEl.classList.remove("visible");
+        }
+      }
+
+      ["firstName", "lastName", "email", "streetAddress", "city", "state", "zipCode", "workAuthorized", "classACdl", "currentlyEmployed"].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const evt = el.tagName === "SELECT" ? "change" : "input";
+        el.addEventListener(evt, function () { clearFieldError(id); });
+      });
+
+      function isValidDob(val) {
+        const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(val);
+        if (!m) return false;
+        const month = Number(m[1]);
+        const day = Number(m[2]);
+        const year = Number(m[3]);
+        const now = new Date();
+        if (year < 1920 || year > now.getFullYear()) return false;
+        if (month < 1 || month > 12) return false;
+        const d = new Date(Date.UTC(year, month - 1, day));
+        return d.getUTCFullYear() === year && d.getUTCMonth() === month - 1 && d.getUTCDate() === day && d.getTime() < now.getTime();
+      }
+
+      function setSendingState(sending) {
+        submitBtn.disabled = sending;
+        if (sending) {
+          submitIcon.classList.add("hidden");
+          submitSpinner.classList.remove("hidden");
+          submitLabel.textContent = t("sending");
+        } else {
+          submitSpinner.classList.add("hidden");
+          submitIcon.classList.remove("hidden");
+          submitLabel.textContent = t("submit");
+        }
+      }
+
+      function showAlert(msg) {
+        formAlert.textContent = msg;
+        formAlert.classList.remove("hidden");
+      }
+
+      function hideAlert() {
+        formAlert.textContent = "";
+        formAlert.classList.add("hidden");
+      }
+
+      function validateAndCollect() {
+        hideAlert();
+        let firstInvalid = null;
+
+        function markInvalid(id, msg, focusEl) {
+          setFieldError(id, msg);
+          if (!firstInvalid) firstInvalid = focusEl || document.getElementById(id);
+        }
+
+        const firstName = document.getElementById("firstName").value.trim();
+        const middleName = document.getElementById("middleName").value.trim();
+        const lastName = document.getElementById("lastName").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const phone = phoneInput.value.trim();
+        const phoneDigits = phone.replace(/\D/g, "");
+        const dateOfBirth = dobInput.value.trim();
+        const streetAddress = document.getElementById("streetAddress").value.trim();
+        const streetAddressLine2 = document.getElementById("streetAddressLine2").value.trim();
+        const city = document.getElementById("city").value.trim();
+        const state = stateSelect.value;
+        const zipCode = document.getElementById("zipCode").value.trim();
+        const workAuthorized = document.getElementById("workAuthorized").value;
+        const classACdl = document.getElementById("classACdl").value;
+        const accidents = accidentsSelect.value;
+        const accidentDetails = document.getElementById("accidentDetails").value.trim();
+        const currentlyEmployed = document.getElementById("currentlyEmployed").value;
+        const expRadio = document.querySelector('input[name="drivingExperience"]:checked');
+        const drivingExperience = expRadio ? expRadio.value : "";
+
+        if (!firstName) markInvalid("firstName", t("errRequired"));
+        if (!lastName) markInvalid("lastName", t("errRequired"));
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) markInvalid("email", t("errEmail"));
+        if (phoneDigits.length !== 10) markInvalid("phone", t("errPhone"));
+        if (!isValidDob(dateOfBirth)) markInvalid("dateOfBirth", t("errDob"));
+        if (!streetAddress) markInvalid("streetAddress", t("errRequired"));
+        if (!city) markInvalid("city", t("errRequired"));
+        if (!state) markInvalid("state", t("errSelect"));
+        if (!/^\d{5}(-\d{4})?$/.test(zipCode)) markInvalid("zipCode", t("errZip"));
+        if (!workAuthorized) markInvalid("workAuthorized", t("errSelect"));
+        if (!classACdl) markInvalid("classACdl", t("errSelect"));
+        if (!accidents) markInvalid("accidents", t("errSelect"));
+        if (!currentlyEmployed) markInvalid("currentlyEmployed", t("errSelect"));
+        if (!drivingExperience) markInvalid("drivingExperience", t("errExp"), document.getElementById("experienceGroup"));
+
+        if (firstInvalid) {
+          firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (typeof firstInvalid.focus === "function") {
+            setTimeout(function () { firstInvalid.focus({ preventScroll: true }); }, 200);
+          }
+          return null;
+        }
+
+        return {
+          firstName,
+          middleName,
+          lastName,
+          email,
+          phone,
+          dateOfBirth,
+          streetAddress,
+          streetAddressLine2,
+          city,
+          state,
+          zipCode,
+          workAuthorized,
+          classACdl,
+          accidents,
+          accidentDetails,
+          currentlyEmployed,
+          drivingExperience,
+          language: currentLang,
+          _honey: document.getElementById("_honey").value
+        };
+      }
+
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (submitBtn.disabled) return;
+
+        const payload = validateAndCollect();
+        if (!payload) return;
+
+        setSendingState(true);
+        const controller = new AbortController();
+        const timer = setTimeout(function () { controller.abort(); }, 20000);
+
+        try {
+          const res = await fetch("/api/apply", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          });
+          const data = await res.json().catch(function () { return {}; });
+          if (!res.ok || data.ok !== true) {
+            showAlert(data.error || t("errBanner"));
+            formAlert.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+          }
+          formContainer.classList.add("hidden");
+          successView.classList.remove("hidden");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            showAlert(t("errTimeout"));
+          } else {
+            showAlert(t("errBanner"));
+          }
+          formAlert.scrollIntoView({ behavior: "smooth", block: "center" });
+        } finally {
+          clearTimeout(timer);
+          setSendingState(false);
+        }
+      });
+
+      resetFormBtn.addEventListener("click", function () {
+        form.reset();
+        document.querySelectorAll("#experienceGroup .radio-card").forEach(function (card) {
+          card.classList.remove("selected");
+        });
+        accidentDetailsWrap.classList.add("hidden");
+        hideAlert();
+        successView.classList.add("hidden");
+        formContainer.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // Reset stuck button if user returns via back button bfcache
+      window.addEventListener("pageshow", function () {
+        setSendingState(false);
+      });
+
+      // Smooth snow canvas
+      const canvas = document.getElementById("snowCanvas");
+      const ctx = canvas.getContext("2d");
+      let flakes = [];
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      function initFlakes() {
+        const count = Math.min(75, Math.max(30, Math.floor(window.innerWidth / 22)));
+        flakes = [];
+        for (let i = 0; i < count; i++) {
+          flakes.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 2.4 + 0.9,
+            s: Math.random() * 0.8 + 0.35,
+            d: (Math.random() - 0.5) * 0.55,
+            o: Math.random() * 0.55 + 0.3
+          });
+        }
+      }
+
+      function drawSnow() {
+        if (!snowEnabled || document.body.classList.contains("non-holiday")) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255, 255, 255, " + f.o + ")";
+          ctx.fill();
+          f.y += f.s;
+          f.x += f.d + Math.sin(f.y * 0.01) * 0.2;
+          if (f.y > canvas.height + 6) {
+            f.y = -6;
+            f.x = Math.random() * canvas.width;
+          }
+          if (f.x > canvas.width + 6) f.x = -6;
+          if (f.x < -6) f.x = canvas.width + 6;
+        }
+        snowAnimId = requestAnimationFrame(drawSnow);
+      }
+
+      function startSnow() {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          return;
+        }
+        if (snowAnimId) cancelAnimationFrame(snowAnimId);
+        resizeCanvas();
+        initFlakes();
+        drawSnow();
+      }
+
+      function stopSnow() {
+        if (snowAnimId) {
+          cancelAnimationFrame(snowAnimId);
+          snowAnimId = null;
+        }
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+
+      snowToggle.addEventListener("click", function () {
+        snowEnabled = !snowEnabled;
+        document.body.classList.toggle("snow-off", !snowEnabled);
+        snowToggle.setAttribute("aria-pressed", String(snowEnabled));
+        snowToggle.textContent = snowEnabled ? t("snowOn") : t("snowOff");
+        if (snowEnabled) {
+          startSnow();
+        } else {
+          stopSnow();
+        }
+      });
+
+      window.addEventListener("resize", function () {
+        if (snowEnabled && !document.body.classList.contains("non-holiday")) {
+          resizeCanvas();
+        }
+      });
+
+      applyLanguage("en");
+      startSnow();
+    })();
+  </script>
+</body>
+</html>
